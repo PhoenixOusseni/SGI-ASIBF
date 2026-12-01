@@ -1,0 +1,250 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+@theme {
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+    --color-ink: #101412;
+    --color-moss-50: #f3f8f5;
+    --color-moss-100: #e4f2ea;
+    --color-moss-200: #c5e4d2;
+    --color-moss-300: #8fceab;
+    --color-moss-400: #4aad78;
+    --color-moss-500: #1c8d54;
+    --color-moss-600: #147246;
+    --color-moss-700: #115a38;
+    --color-moss-800: #0d3d28;
+    --color-moss-900: #0a281b;
+    --color-moss-950: #06140e;
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+    }
+
+    body {
+        background: var(--color-moss-50);
+        color: var(--color-ink);
+    }
+
+    ::selection {
+        background: #b7e4c9;
+        color: #06140e;
+    }
+}
+
+@utility nav-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: #1c5c3d transparent;
+}
+
+@utility btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    border-radius: 5px;
+    padding: 0.6rem 0.95rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.15;
+    white-space: nowrap;
+    transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+
+@utility btn-primary {
+    background: var(--color-moss-800);
+    color: white;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 8px 18px rgba(13, 61, 40, 0.16);
+
+    &:hover {
+        background: #101412;
+    }
+}
+
+@utility btn-ghost {
+    border: 1px solid rgba(16, 20, 18, 0.1);
+    background: white;
+    color: var(--color-ink);
+
+    &:hover {
+        border-color: var(--color-moss-300);
+        background: var(--color-moss-50);
+        color: var(--color-moss-900);
+    }
+}
+
+@utility btn-soft {
+    background: var(--color-moss-100);
+    color: var(--color-moss-900);
+
+    &:hover {
+        background: var(--color-moss-200);
+    }
+}
+
+@utility btn-danger {
+    border: 1px solid rgba(16, 20, 18, 0.1);
+    background: white;
+    color: #7a2e2e;
+
+    &:hover {
+        border-color: #e7c5c5;
+        background: #fdf6f6;
+    }
+}
+
+@utility icon-btn {
+    display: inline-flex;
+    width: 2.15rem;
+    height: 2.15rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 5px;
+    border: 1px solid rgba(16, 20, 18, 0.08);
+    background: white;
+    color: var(--color-moss-800);
+    transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+
+    &:hover {
+        border-color: transparent;
+        background: var(--color-moss-900);
+        color: white;
+    }
+}
+
+@utility field {
+    display: block;
+    width: 100%;
+    margin-top: 0.35rem;
+    padding: 0.375rem 0.75rem;
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.5;
+    color: #212529;
+    background-color: #fff;
+    background-clip: padding-box;
+    border: 1px solid #ced4da;
+    border-radius: 5px;
+    outline: none;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+
+    &::placeholder {
+        color: #6c757d;
+        opacity: 1;
+    }
+
+    &:focus {
+        border-color: #86b7fe;
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+    }
+}
+
+select.field {
+    appearance: none;
+    padding-right: 2.25rem;
+    background-color: #fff;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23343a40' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 16px 12px;
+}
+
+select.field:focus,
+input[list].field:focus {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23343a40' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+}
+
+input[list].field {
+    appearance: none;
+    padding-right: 2.25rem;
+    background-color: #fff;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23343a40' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 16px 12px;
+}
+
+input[list].field::-webkit-calendar-picker-indicator {
+    display: none;
+}
+
+.data-table {
+    width: 100%;
+    margin-bottom: 0;
+    color: #212529;
+    vertical-align: top;
+    border-collapse: collapse;
+    border-color: #dee2e6;
+}
+
+.data-table > :not(caption) > * > * {
+    padding: 0.5rem 0.75rem;
+    background-color: transparent;
+    border-bottom: 1px solid #dee2e6;
+    box-shadow: inset 0 0 0 9999px transparent;
+}
+
+.data-table > thead > tr > th {
+    background-color: #f8f9fa;
+    color: #212529;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    border-bottom-width: 2px;
+    vertical-align: bottom;
+}
+
+.data-table > tbody > tr:nth-of-type(even) > * {
+    background-color: #f8f9fa;
+}
+
+.data-table > tbody > tr:hover > * {
+    background-color: #eceff1;
+}
+
+.data-table .field {
+    margin-top: 0;
+}
+
+.lignes-saisie {
+    width: 100%;
+    table-layout: fixed;
+}
+
+.lignes-saisie .col-nombre {
+    width: 8.25rem;
+}
+
+.lignes-saisie .col-action {
+    width: 3.25rem;
+}
+
+@media print {
+    .no-print {
+        display: none !important;
+    }
+
+    body {
+        background: white !important;
+    }
+
+    .print-sheet {
+        margin: 0 !important;
+        max-width: none !important;
+        border: 0 !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+    }
+
+    @page {
+        size: A4;
+        margin: 12mm;
+    }
+}

@@ -1,0 +1,11 @@
+HTTP/1.1 302 Found
+Host: 127.0.0.1:8000
+Connection: close
+X-Powered-By: PHP/8.2.12
+Cache-Control: no-cache, private
+Date: Thu, 05 Nov 2026 23:45:36 GMT
+Location: http://127.0.0.1:8000/besoins/1
+Content-Type: text/html; charset=utf-8
+Set-Cookie: XSRF-TOKEN=eyJpdiI6IjlXT0tmd1RhOGd2VytrbjA2bHFQVmc9PSIsInZhbHVlIjoiUlpNWmFxWVZLS1NFdVF3cys5SmVuYktqcTZqMmU2RTJMRXNlOEtERlVsRTRYY2lXTnQ4bDdEMzgwejIxQ0d4VTltUTM5SE5lQzg4U3FkaU4zSlBzNXNXdCtlZnlpSU92Y0M3QXAxUFd1NEZsR2MyQlJiWTBaNVpRd2RBV28wQ00iLCJtYWMiOiIxNDk1ODFiMDM5NTIyZDBlZTJkZWYzYjc0Nzc3MzE5YzI1MmRjYTNiNGViNWE2NzljZTQ2NjQ3OTNhOWE2ZDY2IiwidGFnIjoiIn0%3D; expires=Fri, 06 Nov 2026 01:45:36 GMT; Max-Age=7200; path=/; samesite=lax
+Set-Cookie: sgi-asibf-session=eyJpdiI6IjBWTmoxbDdRbG5LdVpiYVZrMDliOXc9PSIsInZhbHVlIjoiMktrTDM0V1k0S0tHak1XRkdBV2xYZTZDTGpXem9udEx1UzVlbzlZNlluL0F5dGhpUW9xekNWbEh4TDBmbksyMmpsNzN3SVdXeEdYbGs2YXVESUlGcVdkNDVmZDRQRmxncTcvaTRZSTdiellreCsxbUNIMTMwTEJ1UGdnNHNGT3giLCJtYWMiOiIzYzBmZWY4OWY2NmM4OWI4NWM1MzVkYmExMzY0ZDg2MjNlOGU5MTM5NDNmODNlNmMyZGFiNDM4Y2FiYjRiNzcwIiwidGFnIjoiIn0%3D; expires=Fri, 06 Nov 2026 01:45:36 GMT; Max-Age=7200; path=/; httponly; samesite=lax
+

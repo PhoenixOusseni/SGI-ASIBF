@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="csrf-token" content="r6rqAqMqWVhQi86fYP05BqFoq0MHRh6gD2vRT2vP">
+        <title>FB-2026-0001 — SGI-ASIBF</title>
+        <link rel="preconnect" href="https://fonts.bunny.net">
+        <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700" rel="stylesheet">
+        <link rel="preload" as="style" href="http://127.0.0.1:8000/build/assets/app-wWgsiOJx.css" /><link rel="modulepreload" as="script" href="http://127.0.0.1:8000/build/assets/app-B-himJBm.js" /><link rel="stylesheet" href="http://127.0.0.1:8000/build/assets/app-wWgsiOJx.css" /><script type="module" src="http://127.0.0.1:8000/build/assets/app-B-himJBm.js"></script>    <script id="browser-logger-active">
+(function() {
+    const ENDPOINT = 'http://127.0.0.1:8000/_boost/browser-logs';
+    const logQueue = [];
+    let flushTimeout = null;
+
+    console.log('🔍 Browser logger active (MCP server detected). Posting to: ' + ENDPOINT);
+
+    // Store original console methods
+    const originalConsole = {
+        log: console.log,
+        info: console.info,
+        error: console.error,
+        warn: console.warn,
+        table: console.table
+    };
+
+    // Helper to safely stringify values
+    function safeStringify(obj) {
+        const seen = new WeakSet();
+        return JSON.stringify(obj, (key, value) => {
+            if (typeof value === 'object' && value !== null) {
+                if (seen.has(value)) return '[Circular]';
+                seen.add(value);
+            }
+            if (value instanceof Error) {
+                return {
+                    name: value.name,
+                    message: value.message,
+                    stack: value.stack
+                };
+            }
+            return value;
+        });
+    }
+
+    // Batch and send logs
+    function flushLogs() {
+        if (logQueue.length === 0) return;
+
+        const batch = logQueue.splice(0, logQueue.length);
+
+        fetch(ENDPOINT, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify({ logs: batch })
+        }).catch(err => {
+            // Silently fail to avoid infinite loops
+            originalConsole.error('Failed to send logs:', err);
+        });
+    }
+
+    // Debounced flush (100ms)
+    function scheduleFlush() {
+        if (flushTimeout) clearTimeout(flushTimeout);
+        flushTimeout = setTimeout(flushLogs, 100);
+    }
+
+    // Intercept console methods
+    ['log', 'info', 'error', 'warn', 'table'].forEach(method => {
+        console[method] = function(...args) {
+            // Call original method
+            originalConsole[method].apply(console, args);
+
+            // Capture log data
+            try {
+                logQueue.push({
+                    type: method,
+                    timestamp: new Date().toISOString(),
+                    data: args.map(arg => {
+                        try {
+                            return typeof arg === 'object' ? JSON.parse(safeStringify(arg)) : arg;
+                        } catch (e) {
+                            return String(arg);
+                        }
+                    }),
+                    url: window.location.href,
+                    userAgent: navigator.userAgent
+                });
+
+                scheduleFlush();
+            } catch (e) {
+                // Fail silently
+            }
+        };
+    });
+
+    // Global error handlers for uncaught errors
+    const originalOnError = window.onerror;
+    window.onerror = function boostErrorHandler(errorMsg, url, lineNumber, colNumber, error) {
+        try {
+            logQueue.push({
+                type: 'uncaught_error',
+                timestamp: new Date().toISOString(),
+                data: [{
+                    message: errorMsg,
+                    filename: url,
+                    lineno: lineNumber,
+                    colno: colNumber,
+                    error: error ? {
+                        name: error.name,
+                        message: error.message,
+                        stack: error.stack
+                    } : null
+                }],
+                url: window.location.href,
+                userAgent: navigator.userAgent
+            });
+
+            scheduleFlush();
+        } catch (e) {
+            // Fail silently
+        }
+
+        // Call original handler if it exists
+        if (originalOnError && typeof originalOnError === 'function') {
+            return originalOnError(errorMsg, url, lineNumber, colNumber, error);
+        }
+
+        // Let the error continue to propagate
+        return false;
+    }
+    window.addEventListener('error', (event) => {
+        try {
+            logQueue.push({
+                type: 'window_error',
+                timestamp: new Date().toISOString(),
+                data: [{
+                    message: event.message,
+                    filename: event.filename,
+                    lineno: event.lineno,
+                    colno: event.colno,
+                    error: event.error ? {
+                        name: event.error.name,
+                        message: event.error.message,
+                        stack: event.error.stack
+                    } : null
+                }],
+                url: window.location.href,
+                userAgent: navigator.userAgent
+            });
+
+            scheduleFlush();
+        } catch (e) {
+            // Fail silently
+        }
+
+        // Let the error continue to propagate
+        return false;
+    });
+    window.addEventListener('unhandledrejection', (event) => {
+        try {
+            logQueue.push({
+                type: 'error',
+                timestamp: new Date().toISOString(),
+                data: [{
+                    message: 'Unhandled Promise Rejection',
+                    reason: event.reason instanceof Error ? {
+                        name: event.reason.name,
+                        message: event.reason.message,
+                        stack: event.reason.stack
+                    } : event.reason
+                }],
+                url: window.location.href,
+                userAgent: navigator.userAgent
+            });
+
+            scheduleFlush();
+        } catch (e) {
+            // Fail silently
+        }
+
+        // Let the rejection continue to propagate
+        return false;
+    });
+
+    // Flush on page unload
+    window.addEventListener('beforeunload', () => {
+        if (logQueue.length > 0) {
+            navigator.sendBeacon(ENDPOINT, JSON.stringify({ logs: logQueue }));
+        }
+    });
+})();
+</script>
+</head>
+    <body class="min-h-screen bg-moss-50 font-sans text-ink antialiased">
+        <div data-sidebar-backdrop class="fixed inset-0 z-30 hidden bg-black/50 lg:hidden"></div>
+
+        <aside
+    data-sidebar
+    class="fixed inset-y-0 left-0 z-40 flex w-72 -translate-x-full flex-col bg-gradient-to-b from-moss-800 via-moss-900 to-moss-950 text-white transition-transform duration-200 lg:translate-x-0"
+>
+    <div class="flex items-center justify-between gap-3 px-5 pb-4 pt-5">
+        <a href="http://127.0.0.1:8000/accueil" class="flex items-center gap-3">
+            <span class="grid size-10 place-items-center rounded-xl bg-white text-sm font-bold tracking-tight text-moss-900">
+                SG
+            </span>
+            <span class="leading-tight">
+                <span class="block text-sm font-semibold tracking-wide">SGI-ASIBF</span>
+                <span class="block text-[11px] font-medium text-moss-200">Gestion intégrée</span>
+            </span>
+        </a>
+        <button type="button" data-sidebar-close class="grid size-9 place-items-center rounded-lg text-moss-100 hover:bg-white/10 lg:hidden" aria-label="Fermer le menu">
+            <svg class="size-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M5 5l10 10M15 5L5 15" stroke-linecap="round" />
+            </svg>
+        </button>
+    </div>
+
+    <div class="px-4 pb-3">
+        <label class="relative block">
+            <span class="sr-only">Rechercher un module</span>
+            <svg class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-moss-300" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="9" cy="9" r="5.5" />
+                <path d="M13.5 13.5L17 17" stroke-linecap="round" />
+            </svg>
+            <input
+                data-nav-filter
+                type="search"
+                placeholder="Rechercher un module"
+                class="w-full rounded-xl border border-white/10 bg-white/5 py-2.5 pl-9 pr-3 text-sm text-white outline-none placeholder:text-moss-300 focus:border-moss-300 focus:bg-white/10"
+            >
+        </label>
+    </div>
+
+    <nav class="nav-scroll flex-1 space-y-5 overflow-y-auto px-3 pb-6">
+        <div>
+            <a
+                href="http://127.0.0.1:8000/accueil"
+                class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-moss-100 hover:bg-white/10"
+            >
+                <svg class="size-4 shrink-0" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7">
+                    <path d="M3.5 8.5L10 3.5l6.5 5V16a1 1 0 0 1-1 1h-4v-4.5H8.5V17h-4a1 1 0 0 1-1-1V8.5Z" stroke-linejoin="round" />
+                </svg>
+                Accueil
+            </a>
+        </div>
+
+                    <div data-nav-group class="space-y-1">
+                <p class="px-3 pb-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-moss-300">
+                    Besoins et engagements
+                </p>
+                                                        <a
+                        data-nav-item="gifeb fiches d’expression des besoins"
+                        href="http://127.0.0.1:8000/besoins"
+                        class="flex items-center gap-3 rounded-xl px-3 py-2 text-sm bg-moss-400/20 text-white ring-1 ring-inset ring-moss-300/40"
+                    >
+                        <span class="w-14 shrink-0 text-[10px] font-bold tracking-wider text-moss-300">GIFEB</span>
+                        <span class="min-w-0 truncate font-medium">Fiches d’expression des besoins</span>
+                    </a>
+                                                        <a
+                        data-nav-item="gife fiches d’engagement"
+                        href="http://127.0.0.1:8000/engagements"
+                        class="flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-moss-100 hover:bg-white/10"
+                    >
+                        <span class="w-14 shrink-0 text-[10px] font-bold tracking-wider text-moss-300">GIFE</span>
+                        <span class="min-w-0 truncate font-medium">Fiches d’engagement</span>
+                    </a>
+                            </div>
+                    <div data-nav-group class="space-y-1">
+                <p class="px-3 pb-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-moss-300">
+                    Stocks et matériel
+                </p>
+                                                        <a
+                        data-nav-item="gis stocks"
+                        href="http://127.0.0.1:8000/modules/gis"
+                        class="flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-moss-100 hover:bg-white/10"
+                    >
+                        <span class="w-14 shrink-0 text-[10px] font-bold tracking-wider text-moss-300">GIS</span>
+                        <span class="min-w-0 truncate font-medium">Stocks</span>
+                    </a>
+                                                        <a
+                        data-nav-item="gipd pièces détachées"
+                        href="http://127.0.0.1:8000/modules/gipd"
+                        class="flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-moss-100 hover:bg-white/10"
+                    >
+                        <span class="w-14 shrink-0 text-[10px] font-bold tracking-wider text-moss-300">GIPD</span>
+                        <span class="min-w-0 truncate font-medium">Pièces détachées</span>
+                    </a>
+                                                        <a
+                        data-nav-item="gesparc parc automobile"
+                        href="http://127.0.0.1:8000/modules/gesparc"
+                        class="flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-moss-100 hover:bg-white/10"
+                    >
+                        <span class="w-14 shrink-0 text-[10px] font-bold tracking-wider text-moss-300">GESPARC</span>
+                        <span class="min-w-0 truncate font-medium">Parc automobile</span>
+                    </a>
+                                                        <a
+                        data-nav-item="gif flotte"
+                        href="http://127.0.0.1:8000/modules/gif"
+                        class="flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-moss-100 hover:bg-white/10"
+                    >
+                        <span class="w-14 shrink-0 text-[10px] font-bold tracking-wider text-moss-300">GIF</span>
+                        <span class="min-w-0 truncate font-medium">Flotte</span>
+                    </a>
+                            </div>
+                    <div data-nav-group class="space-y-1">
+                <p class="px-3 pb-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-moss-300">
+                    Personnel et missions
+                </p>
+                                                        <a
+                        data-nav-item="g4j journaliers"
+                        href="http://127.0.0.1:8000/modules/g4j"
+                        class="flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-moss-100 hover:bg-white/10"
+                    >
+                        <span class="w-14 shrink-0 text-[10px] font-bold tracking-wider text-moss-300">G4J</span>
+                        <span class="min-w-0 truncate font-medium">Journaliers</span>
+                    </a>
+                                                        <a
+                        data-nav-item="gesma marchés"
+                        href="http://127.0.0.1:8000/modules/gesma"
+                        class="flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-moss-100 hover:bg-white/10"
+                    >
+                        <span class="w-14 shrink-0 text-[10px] font-bold tracking-wider text-moss-300">GESMA</span>
+                        <span class="min-w-0 truncate font-medium">Marchés</span>
+                    </a>
+                                                        <a
+                        data-nav-item="gide demandes d’emploi"
+                        href="http://127.0.0.1:8000/modules/gide"
+                        class="flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-moss-100 hover:bg-white/10"
+                    >
+                        <span class="w-14 shrink-0 text-[10px] font-bold tracking-wider text-moss-300">GIDE</span>
+                        <span class="min-w-0 truncate font-medium">Demandes d’emploi</span>
+                    </a>
+                                                        <a
+                        data-nav-item="giom ordres de mission"
+                        href="http://127.0.0.1:8000/modules/giom"
+                        class="flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-moss-100 hover:bg-white/10"
+                    >
+                        <span class="w-14 shrink-0 text-[10px] font-bold tracking-wider text-moss-300">GIOM</span>
+                        <span class="min-w-0 truncate font-medium">Ordres de mission</span>
+                    </a>
+                            </div>
+                    <div data-nav-group class="space-y-1">
+                <p class="px-3 pb-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-moss-300">
+                    Pilotage
+                </p>
+                                                        <a
+                        data-nav-item="gpi registre d’imputation"
+                        href="http://127.0.0.1:8000/modules/gpi"
+                        class="flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-moss-100 hover:bg-white/10"
+                    >
+                        <span class="w-14 shrink-0 text-[10px] font-bold tracking-wider text-moss-300">GPI</span>
+                        <span class="min-w-0 truncate font-medium">Registre d’imputation</span>
+                    </a>
+                                                        <a
+                        data-nav-item="gih historiques"
+                        href="http://127.0.0.1:8000/modules/gih"
+                        class="flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-moss-100 hover:bg-white/10"
+                    >
+                        <span class="w-14 shrink-0 text-[10px] font-bold tracking-wider text-moss-300">GIH</span>
+                        <span class="min-w-0 truncate font-medium">Historiques</span>
+                    </a>
+                                                        <a
+                        data-nav-item="sid information décisionnelle"
+                        href="http://127.0.0.1:8000/modules/sid"
+                        class="flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-moss-100 hover:bg-white/10"
+                    >
+                        <span class="w-14 shrink-0 text-[10px] font-bold tracking-wider text-moss-300">SID</span>
+                        <span class="min-w-0 truncate font-medium">Information décisionnelle</span>
+                    </a>
+                            </div>
+            </nav>
+</aside>
+
+        <div class="lg:pl-72">
+            <header class="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-black/5 bg-white/90 px-4 backdrop-blur sm:px-6 lg:px-8">
+    <button type="button" data-sidebar-open class="grid size-10 place-items-center rounded-xl border border-black/10 text-ink lg:hidden" aria-label="Ouvrir le menu">
+        <svg class="size-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M3.5 5.5h13M3.5 10h13M3.5 14.5h13" stroke-linecap="round" />
+        </svg>
+    </button>
+
+    <div class="min-w-0 flex-1">
+        <p class="truncate text-[11px] font-semibold uppercase tracking-[0.16em] text-moss-600">GIFEB</p>
+        <h1 class="truncate text-base font-semibold text-ink">FB-2026-0001</h1>
+    </div>
+
+    <div class="hidden items-center gap-2 rounded-full border border-black/10 bg-moss-50 px-3 py-1.5 text-xs font-medium text-moss-800 sm:flex">
+        <span>jeu. 5 nov. 2026</span>
+        <span class="text-moss-300">·</span>
+        <span data-clock>23:46</span>
+    </div>
+
+    <div class="flex items-center gap-2">
+        <div class="hidden text-right sm:block">
+            <p class="text-sm font-semibold leading-none">ASIBF</p>
+            <p class="mt-1 text-[11px] text-neutral-500">Connecté</p>
+        </div>
+        <span class="grid size-10 place-items-center rounded-full bg-moss-900 text-xs font-bold text-white">
+            AS
+        </span>
+        <form method="POST" action="http://127.0.0.1:8000/deconnexion">
+            <input type="hidden" name="_token" value="r6rqAqMqWVhQi86fYP05BqFoq0MHRh6gD2vRT2vP" autocomplete="off">            <button type="submit" class="rounded-xl border border-black/10 px-3 py-2 text-sm font-semibold text-ink transition hover:border-moss-700 hover:bg-moss-900 hover:text-white">
+                Quitter
+            </button>
+        </form>
+    </div>
+</header>
+
+            <div class="px-4 py-5 sm:px-6 lg:px-8 lg:py-7">
+                <div class="mx-auto min-h-[calc(100vh-8.5rem)] max-w-6xl rounded-3xl border border-black/5 bg-white shadow-[0_1px_2px_rgba(6,20,14,0.04),0_18px_40px_rgba(6,20,14,0.06)]">
+                                            <div class="border-b border-moss-200 bg-moss-50 px-6 py-3 text-sm font-medium text-moss-900">Fiche FB-2026-0001 enregistrée.</div>
+                                                                <div class="px-6 py-7 sm:px-8">
+        <div class="flex flex-col gap-4 border-b border-black/5 pb-5 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+                <a href="http://127.0.0.1:8000/besoins?etape=initiation" class="text-xs font-semibold uppercase tracking-[0.16em] text-moss-700">Retour à la liste</a>
+                <h2 class="mt-1 text-2xl font-semibold">FB-2026-0001</h2>
+                <p class="mt-1 text-sm text-neutral-500">05/11/2026 · Saisie</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+                                    <a href="http://127.0.0.1:8000/besoins/1/modifier" class="rounded-xl border border-black/10 px-4 py-2.5 text-sm font-semibold hover:bg-moss-900 hover:text-white">Modifier</a>
+                    <form method="POST" action="http://127.0.0.1:8000/besoins/1/circuit"><input type="hidden" name="_token" value="r6rqAqMqWVhQi86fYP05BqFoq0MHRh6gD2vRT2vP" autocomplete="off"><input type="hidden" name="action" value="transmettre"><button class="rounded-xl bg-moss-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-black">Transmettre au chef</button></form>
+                    <form method="POST" action="http://127.0.0.1:8000/besoins/1" onsubmit="return confirm('Supprimer cette fiche ?')"><input type="hidden" name="_token" value="r6rqAqMqWVhQi86fYP05BqFoq0MHRh6gD2vRT2vP" autocomplete="off"> <input type="hidden" name="_method" value="DELETE"><button class="rounded-xl border border-black/10 px-4 py-2.5 text-sm font-semibold">Supprimer</button></form>
+                            </div>
+        </div>
+
+        <ol class="mt-5 flex flex-wrap gap-2 text-xs font-semibold">
+                            <li class="rounded-full px-3 py-1 bg-moss-900 text-white">Saisie</li>
+                            <li class="rounded-full px-3 py-1 bg-moss-50 text-moss-800">Chef</li>
+                            <li class="rounded-full px-3 py-1 bg-moss-50 text-moss-800">Contrôle</li>
+                            <li class="rounded-full px-3 py-1 bg-moss-50 text-moss-800">Compta</li>
+                            <li class="rounded-full px-3 py-1 bg-moss-50 text-moss-800">Traitée</li>
+                    </ol>
+
+        <dl class="mt-6 grid gap-4 text-sm sm:grid-cols-2">
+            <div><dt class="text-neutral-400">Initiateur</dt><dd class="font-semibold">ASIBF · DG</dd></div>
+            <div><dt class="text-neutral-400">Demandeur</dt><dd class="font-semibold">AG-SEC · PARC</dd></div>
+            <div><dt class="text-neutral-400">Destination</dt><dd class="font-semibold">CHANTIER</dd></div>
+            <div><dt class="text-neutral-400">Valeur totale</dt><dd class="font-semibold tabular-nums">7 500</dd></div>
+                            <div class="sm:col-span-2"><dt class="text-neutral-400">Observation</dt><dd>Besoin gasoil chantier</dd></div>
+                                </dl>
+
+        <div class="mt-6 overflow-x-auto">
+            <table class="w-full min-w-[40rem] text-left text-sm">
+                <thead class="bg-moss-900 text-xs uppercase tracking-wide text-white">
+                    <tr>
+                        <th class="px-3 py-2">Code</th>
+                        <th class="px-3 py-2">Désignation</th>
+                        <th class="px-3 py-2">Unité</th>
+                        <th class="px-3 py-2 text-right">Qté</th>
+                        <th class="px-3 py-2 text-right">PU</th>
+                        <th class="px-3 py-2 text-right">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                                            <tr class="border-b border-black/5">
+                            <td class="px-3 py-2">G01</td>
+                            <td class="px-3 py-2">Gasoil</td>
+                            <td class="px-3 py-2">L</td>
+                            <td class="px-3 py-2 text-right tabular-nums">10.000</td>
+                            <td class="px-3 py-2 text-right tabular-nums">750</td>
+                            <td class="px-3 py-2 text-right tabular-nums">7 500</td>
+                        </tr>
+                                    </tbody>
+            </table>
+        </div>
+    </div>
+                </div>
+            </div>
+        </div>
+    </body>
+</html>

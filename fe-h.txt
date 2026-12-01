@@ -1,0 +1,11 @@
+HTTP/1.1 302 Found
+Host: 127.0.0.1:8000
+Connection: close
+X-Powered-By: PHP/8.2.12
+Cache-Control: no-cache, private
+Date: Thu, 05 Nov 2026 23:50:16 GMT
+Location: http://127.0.0.1:8000/engagements/1
+Content-Type: text/html; charset=utf-8
+Set-Cookie: XSRF-TOKEN=eyJpdiI6IlE4OGhzQXJ1MGdPblVjWTVEWVc0eVE9PSIsInZhbHVlIjoiM1BjSDdoeUhUeUV6enBqYkUzK0grR2I3dGtNU0M3L2ZvSnR1eU1ZYlYyRCtVQTJHbFE3bVlLVDkyOXhtcnhnelExbVZwOTA0SzZGNzgrRDg0WU9MZU1oZ3B6QzZCZWtpcmJCemVhQ09VWk1mRlVIZjVQTUdWT0pycFowWXZWUGYiLCJtYWMiOiI3OWEyN2VmYzJlOGZmMDA2NWRlZmQzMzUzYjI1MjhiZTY0ZTFmNDZkYmY0YzdjNWQ3NWZiNjdhMDY3YTY3OGMzIiwidGFnIjoiIn0%3D; expires=Fri, 06 Nov 2026 01:50:16 GMT; Max-Age=7200; path=/; samesite=lax
+Set-Cookie: sgi-asibf-session=eyJpdiI6Ikh4QWQwRCtoMU5HUkpPVzdTbi9lZHc9PSIsInZhbHVlIjoiUmdyb0FjcnhJVUVmVWFEa094MWZ6Mm1ZdE5ldDhlMlJLTzE5L0Nra1ZpcEpuVXRFdkxpbkJpNXNPS2tHKzdBZWZDc2VaTWNuTUxERFhROWRTcmtQN2dHYlFWdEdxeG9UMEtWcGNyRTBKZC9KWW9zSFE4Ri9CeEJNVmk4aExsWlgiLCJtYWMiOiI4MmI0MDk0OTA1YTdlY2JiMDNjZmY5ZWI1OGFjNThiZGRjZjEyZTc5NjE1YmFkMjUyZDU1ZDI3NDcwOGZkYTgwIiwidGFnIjoiIn0%3D; expires=Fri, 06 Nov 2026 01:50:16 GMT; Max-Age=7200; path=/; httponly; samesite=lax
+
